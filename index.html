@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <title>Oʻahu from orbit</title>
 <meta name="claude:search" content="A bilingual Japanese and English guide to Oʻahu, Hawaiʻi, flown over real Sentinel-2 satellite imagery. Scrolling drops the camera through the clouds to thirteen parts of the island, from Waikīkī round to Ko Olina, and marks the best places for a family to eat, swim, walk and shop where they stand. Also: Oahu satellite map, aerial travel guide.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Six+Caps&family=Murecho:wght@100..900&display=swap">
 <style>
-:root{color-scheme:light;--sea:#040f2d;--ink:#07253b;--paper:#f5f9f8;--hot:#ff4a2b;--six:'Six Caps','Murecho',sans-serif;--mu:'Murecho','Hiragino Sans',sans-serif;--pw:470px;--x:0px}
-/* phones: the map runs on past the screen edge, behind the browser's own toolbar */
-@media(pointer:coarse){:root{--x:120px}.hero h1{height:calc(100svh - 28px)!important}}
+:root{color-scheme:light;--sea:#040f2d;--ink:#07253b;--paper:#f5f9f8;--hot:#ff4a2b;--six:'Six Caps','Murecho',sans-serif;--mu:'Murecho','Hiragino Sans',sans-serif;--pw:470px;--x:0px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gl:max(2.4vw,14px,env(safe-area-inset-left,0px));--gr:max(2.4vw,14px,env(safe-area-inset-right,0px))}
+/* viewport-fit=cover lets the map reach the very bottom of a phone screen. Without it the browser fills that strip with the page colour.
+   The map also runs on past the screen edge, behind the browser's own toolbar. */
+@media(pointer:coarse){:root{--x:120px}.hero h1{height:calc(100svh - 28px)!important;width:70vw;margin-inline:auto;overflow:visible!important}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{position:relative;margin:0;font:400 16.500px/1.75 var(--mu);color:var(--paper);background:var(--sea);overflow-x:clip}
@@ -30,7 +31,7 @@ h1,h2,h3,p{margin:0;font-weight:400}a{color:inherit}
 .pole a{position:absolute;left:-1px;bottom:var(--h);background:#fff;color:var(--ink);font:700 14px/1 var(--mu);padding:9px 11px;white-space:nowrap;text-decoration:none;pointer-events:auto}
 .pole a:hover{background:var(--hot);color:#fff}
 
-.top{position:fixed;inset:0 0 auto;z-index:6;display:flex;justify-content:flex-start;gap:20px;align-items:center;padding:16px max(2.4vw,14px);pointer-events:none}
+.top{position:fixed;inset:0 0 auto;z-index:6;display:flex;justify-content:flex-start;gap:20px;align-items:center;padding:calc(16px + var(--st)) var(--gr) 16px var(--gl);pointer-events:none}
 .lang{display:flex;background:#fff;pointer-events:auto}
 .lang button{font:600 14px/1 var(--mu);min-height:44px;padding:0 16px;border:0;background:none;color:var(--ink);cursor:pointer}
 .lang button[aria-pressed=true]{background:#c72d12;color:#fff}
@@ -41,7 +42,7 @@ h1,h2,h3,p{margin:0;font-weight:400}a{color:inherit}
 .intro .sea,.all .sea{margin-top:22px}.intro .sea .lang,.all .sea .lang{border:2px solid var(--ink);width:max-content;max-width:100%}
 .intro .sea p,.all .panel .sea p{font-size:15px;line-height:1.7;margin:10px 0 0}.all .panel .sea{margin:0 0 22px}
 .home{pointer-events:auto;text-decoration:none;font:400 40px/1.1 var(--six);letter-spacing:.02em;min-height:44px}
-.hud{position:fixed;left:max(2.4vw,14px);bottom:22px;z-index:2;background:var(--ink);padding:12px 18px 14px 14px;display:flex;gap:18px;align-items:flex-end;font:500 13px/1.45 var(--mu);font-variant-numeric:tabular-nums;pointer-events:none}
+.hud{position:fixed;left:var(--gl);bottom:calc(22px + var(--sb));z-index:2;background:var(--ink);padding:12px 18px 14px 14px;display:flex;gap:18px;align-items:flex-end;font:500 13px/1.45 var(--mu);font-variant-numeric:tabular-nums;pointer-events:none}
 .hud svg{width:84px;overflow:hidden;display:block}
 .bar{border:2px solid #fff;border-top:0;height:8px;width:100px;margin-top:5px}
 
@@ -50,7 +51,7 @@ h1,h2,h3,p{margin:0;font-weight:400}a{color:inherit}
 .hero h1{--cap:92svh;position:sticky;top:0;height:100svh;z-index:1;display:grid;place-items:center;overflow:clip}
 h1 .big,.stop h2 .big{font:400 min(var(--cap,100svh),calc(92vw/var(--rw,2)))/.82 var(--six);white-space:nowrap}
 .ok{margin-inline:-.03em -.11em}
-.intro{position:absolute;z-index:3;left:max(5vw,16px);bottom:18svh;right:max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:4vw;background:var(--paper);color:var(--ink);padding:38px 40px 34px}
+.intro{position:absolute;z-index:3;left:max(5vw,16px,env(safe-area-inset-left,0px));bottom:18svh;right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:4vw;background:var(--paper);color:var(--ink);padding:38px 40px 34px}
 .intro p{font-size:19px;line-height:1.7;max-width:38ch}
 .intro .src{max-width:none;font-size:12px;line-height:1.5;margin-top:10px;color:#3b5a6d}
 .intro nav{display:flex;flex-wrap:wrap;gap:0 26px;align-content:start}
@@ -61,7 +62,7 @@ h1 .big,.stop h2 .big{font:400 min(var(--cap,100svh),calc(92vw/var(--rw,2)))/.82
 /* stops */
 .stop{position:relative;padding-bottom:32svh}
 .stop h2{position:relative;z-index:1;height:100svh;display:grid;place-items:center;white-space:nowrap;pointer-events:none}
-.panel{position:relative;z-index:3;width:var(--pw);margin:0 max(2.4vw,14px) 0 auto;background:var(--paper);color:var(--ink)}
+.panel{position:relative;z-index:3;width:var(--pw);margin:0 var(--gr) 0 auto;background:var(--paper);color:var(--ink)}
 .panel img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 .panel figure{position:relative;margin:0}
 .panel figcaption{position:absolute;right:0;bottom:0;background:#07253bcc;color:#fff;font:500 11px/1.5 var(--mu);padding:3px 8px}.panel figcaption a{color:inherit;text-underline-offset:2px}
@@ -90,7 +91,7 @@ h1 .big,.stop h2 .big{font:400 min(var(--cap,100svh),calc(92vw/var(--rw,2)))/.82
  .intro{padding:26px 22px;bottom:12svh}.intro p{font-size:16.500px}.intro nav{gap:0 20px}.intro nav a{font-size:46px}.intro nav a .ja{font-size:19px;line-height:46px}
  .top{position:absolute;justify-content:space-between}.top .sea{display:none}
  .panel{margin-inline:14px;margin-top:26svh}.stop{padding-bottom:20svh}.stop h2{height:84svh}.all .panel{margin-top:0}
- .hud{top:0;left:0;right:0;bottom:auto;padding:9px 14px 11px;align-items:center}.hud svg{width:52px}.hud>div{white-space:nowrap;display:flex;gap:6px 16px;align-items:center;flex:1}.bar{margin:0}.top{top:72px}.pole a{font-size:13px;padding:7px 9px}
+ .hud{top:0;left:0;right:0;bottom:auto;padding:calc(9px + var(--st)) 14px 11px;align-items:center}.hud svg{width:52px}.hud>div{white-space:nowrap;display:flex;gap:6px 16px;align-items:center;flex:1}.bar{margin:0}.top{top:72px;padding-top:calc(16px + var(--st))}.pole a{font-size:13px;padding:7px 9px}
  .all{padding-top:84svh}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -159,8 +160,7 @@ S.forEach(s=>{const q=s[4].map(k=>px(P[k].ll)),c=[0,1].map(a=>q.reduce((u,v)=>u+
 /* pictures */
 const pic=(src,cb)=>{const i=new Image();i.decoding='async';i.onload=()=>{i.ok=1;cb&&cb();kick(1)};i.src=src;return i};
 const g=$('ground').getContext('2d'),k2=$('sky').getContext('2d');let W=0,H=0,D=1,X=0;
-let tone=0,tt=0,ton='';
-const base=pic('oahu.jpg',()=>{try{const c=document.createElement('canvas');c.width=205;c.height=162;const x=c.getContext('2d');x.drawImage(base,0,0,205,162);tone=x.getImageData(0,0,205,162).data}catch{}}),crop={};const need=n=>crop[n]||(crop[n]=pic('z-'+n+'.webp'));
+const base=pic('oahu.jpg'),crop={};const need=n=>crop[n]||(crop[n]=pic('z-'+n+'.webp'));
 const cl=[0,1,2].map(i=>{const o={};o.i=pic(`cloud${i}.webp`,()=>{const c=o.sh=document.createElement('canvas');c.width=275;c.height=225;const x=c.getContext('2d');x.drawImage(o.i,0,0,275,225);x.globalCompositeOperation='source-in';x.fillStyle='#04101c';x.fillRect(0,0,275,225)});return o});
 /* image, x, y, size, height, flip, turn */
 const CL=[[0,700,1500,7.4,.62,1,.2],[1,7000,1300,6.4,.75,-1,.5],[2,5300,3900,4.8,.86,1,-.3],[0,7000,5700,6.6,.68,-1,1.1],[1,1500,5600,7.2,.55,1,2.2],[2,3300,2200,4.4,.92,-1,.8],[1,3700,400,5.6,.7,1,-.9]];
@@ -202,11 +202,7 @@ let tgt=0,cur=-1,raf=0,force=1;
 const kick=f=>{if(f)force=1;if(!raf)raf=requestAnimationFrame(loop)};
 const loop=()=>{raf=0;if(!keys.length)return;if(cur<0||KIT.still||Math.abs(tgt-cur)>innerHeight*3){if(cur!==tgt)force=1;cur=tgt}const d=tgt-cur;if(Math.abs(d)>.4){cur+=d*.16;kick()}else cur=tgt;if(Math.abs(d)>.05||force){force=0;draw(cam(cur))}};
 const put=(ctx,c,im,x,y,w,h)=>{const a=c.r*Math.PI/180,s=c.s*D;ctx.setTransform(s*Math.cos(a),s*Math.sin(a),-s*Math.sin(a),s*Math.cos(a),c.cx*D,c.cy*D);ctx.drawImage(im,x-c.x,y-c.Y,w,h)};
-/* the page's own colour follows the foot of the map, so nothing a browser adds down there stands out */
-const tint=()=>{tt=0;const c=cam(cur),a=-c.r*Math.PI/180,m=[0,0,0];for(const f of[.1,.3,.5,.7,.9]){const dx=(W*f-c.cx)/c.s,dy=(innerHeight-c.cy)/c.s,x=Math.floor((c.x+dx*Math.cos(a)-dy*Math.sin(a))/FW*205),y=Math.floor((c.Y+dx*Math.sin(a)+dy*Math.cos(a))/FH*162),o=(y*205+x)*4,i=x>=0&&y>=0&&x<205&&y<162;[4,15,45].forEach((v,j)=>m[j]+=(i?tone[o+j]:v)/5)}
- const v=`rgb(${m.map(Math.round)})`;if(v!=ton)document.body.style.backgroundColor=ton=v};
 const draw=c=>{
- if(X&&tone&&!tt)tt=setTimeout(tint,140);
  if(cur>topOf($('all'))+$('all').offsetHeight)return;
  g.setTransform(1,0,0,1,0,0);g.fillStyle=SEA;g.fillRect(0,0,W*D,(H+X)*D);g.imageSmoothingQuality='high';
  if(base.ok)put(g,c,base,0,0,FW,FH);
