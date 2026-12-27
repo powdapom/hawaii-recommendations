@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-l="en">
+<head>
+<meta charset="utf-8">
+<title>Oʻahu from orbit</title>
+<meta name="claude:search" content="A bilingual Japanese and English guide to Oʻahu, Hawaiʻi, flown over real Sentinel-2 satellite imagery. Scrolling drops the camera through the clouds to thirteen parts of the island, from Waikīkī round to Ko Olina, and marks the best places for a family to eat, swim, walk and shop where they stand. Also: Oahu satellite map, aerial travel guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Six+Caps&family=Murecho:wght@100..900&display=swap">
+<style>
+:root{color-scheme:light;--sea:#040f2d;--ink:#07253b;--paper:#f5f9f8;--hot:#ff4a2b;--six:'Six Caps','Murecho',sans-serif;--mu:'Murecho','Hiragino Sans',sans-serif;--pw:470px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--sea);scroll-behavior:smooth}
+body{margin:0;font:400 16.500px/1.75 var(--mu);color:var(--paper);background:var(--sea);overflow-x:clip}
+[data-l=ja] .en,[data-l=en] .ja{display:none!important}
+.ja{line-break:strict;word-break:auto-phrase}
+h1,h2,h3,p{margin:0;font-weight:400}a{color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+canvas{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none}
+#sky{z-index:2}
+#poles{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:clip}
+.pole{position:absolute;left:0;top:0;opacity:0;visibility:hidden}
+.pole::before{content:"";position:absolute;left:-1px;bottom:0;width:2px;height:var(--h);background:#fff}
+.pole::after{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid #fff}
+.pole a{position:absolute;left:-1px;bottom:var(--h);background:#fff;color:var(--ink);font:700 14px/1 var(--mu);padding:9px 11px;white-space:nowrap;text-decoration:none;pointer-events:auto}
+.pole a:hover{background:var(--hot);color:#fff}
+
+.top{position:fixed;inset:0 0 auto;z-index:6;display:flex;justify-content:flex-start;gap:20px;align-items:center;padding:16px max(2.4vw,14px);pointer-events:none}
+.lang{display:flex;background:#fff;pointer-events:auto}
+.lang button{font:600 14px/1 var(--mu);min-height:44px;padding:0 16px;border:0;background:none;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:#c72d12;color:#fff}
+/* season: beaches with dangerous winter waves leave the page in winter */
+[data-s=w] .sum,[data-s=s] .win{display:none!important}
+.sea .lang button{padding:0 14px}
+.sea small{font-weight:400;font-size:13px}
+.intro .sea,.all .sea{margin-top:22px}.intro .sea .lang,.all .sea .lang{border:2px solid var(--ink);width:max-content;max-width:100%}
+.intro .sea p,.all .panel .sea p{font-size:15px;line-height:1.7;margin:10px 0 0}.all .panel .sea{margin:0 0 22px}
+.home{pointer-events:auto;text-decoration:none;font:400 40px/1.1 var(--six);letter-spacing:.02em;min-height:44px}
+.hud{position:fixed;left:max(2.4vw,14px);bottom:22px;z-index:2;background:var(--ink);padding:12px 18px 14px 14px;display:flex;gap:18px;align-items:flex-end;font:500 13px/1.45 var(--mu);font-variant-numeric:tabular-nums;pointer-events:none}
+.hud svg{width:84px;overflow:hidden;display:block}
+.bar{border:2px solid #fff;border-top:0;height:8px;width:100px;margin-top:5px}
+
+/* hero */
+.hero{position:relative;height:178svh}
+.hero h1{--cap:92svh;position:sticky;top:0;height:100svh;z-index:1;display:grid;place-items:center;overflow:clip}
+h1 .en,.stop h2 .en{font:400 min(var(--cap,100svh),calc(92vw/var(--rw,2)))/.82 var(--six);white-space:nowrap}
+/* tall, squeezed kana to match the squeezed Latin */
+h1 .ja,.stop h2 .ja{font:700 min(40svh,calc(88vw/var(--m)))/1 var(--mu);letter-spacing:-.04em;white-space:nowrap;transform:scaleY(var(--sy,2))}
+.ok{margin-inline:-.03em -.11em}
+.intro{position:absolute;z-index:3;left:max(5vw,16px);bottom:18svh;right:max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:4vw;background:var(--paper);color:var(--ink);padding:38px 40px 34px}
+.intro p{font-size:19px;line-height:1.7;max-width:38ch}
+.intro .src{max-width:none;font-size:12px;line-height:1.5;margin-top:10px;color:#3b5a6d}
+.intro nav{display:flex;flex-wrap:wrap;gap:0 26px;align-content:start}
+.intro nav a{font:400 54px/1.12 var(--six);letter-spacing:.02em;text-decoration:none;min-height:44px}
+.intro nav a .ja{font:300 24px/50px var(--mu)}
+.intro nav a:hover{color:var(--hot)}
+
+/* stops */
+.stop{position:relative;padding-bottom:32svh}
+.stop h2{position:relative;z-index:1;height:100svh;display:grid;place-items:center;white-space:nowrap;pointer-events:none}
+.panel{position:relative;z-index:3;width:var(--pw);margin:0 max(2.4vw,14px) 0 auto;background:var(--paper);color:var(--ink)}
+.panel img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.panel figure{position:relative;margin:0}
+.panel figcaption{position:absolute;right:0;bottom:0;background:#07253bcc;color:#fff;font:500 11px/1.5 var(--mu);padding:3px 8px}.panel figcaption a{color:inherit;text-underline-offset:2px}
+.pl{padding:24px 26px 26px;display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 18px;scroll-margin-top:20svh}
+.pl+.pl{border-top:1px solid #07253b26}
+.pl>b{font:400 104px/.86 var(--six);grid-row:1/9;letter-spacing:.01em}
+.pl>b small{display:block;font:500 13px/1.35 var(--mu);letter-spacing:0;margin-top:8px}
+.pl h3{font:800 23px/1.35 var(--mu);letter-spacing:-.01em}
+.pl .dish{font-weight:600;color:#c72d12}
+.pl .d{margin-top:7px}.pl .tip{margin-top:7px;font-size:15px;color:#3b5a6d}
+.pl a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:15px;text-underline-offset:4px;justify-self:start}
+.pl a:hover{color:#c72d12}
+
+/* everything at once */
+.all{position:relative;min-height:170svh;padding-top:100svh;padding-bottom:16svh}
+.all .panel{padding:30px 28px}
+.all .panel h2{font:400 104px/.84 var(--six)}.all .panel h2 .ja{font:200 52px/1.2 var(--mu)}
+.all .panel p{margin:12px 0 18px}
+.all li{list-style:none;border-top:1px solid #07253b26}.all ul{margin:0;padding:0}
+.all li a{display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:46px;text-decoration:none;font-weight:600}
+.all li a:hover{color:#c72d12}.all li i{font:400 34px/1 var(--six)}
+
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ :root{--pw:auto}
+ .intro{padding:26px 22px;bottom:12svh}.intro p{font-size:16.500px}.intro nav{gap:0 20px}.intro nav a{font-size:46px}.intro nav a .ja{font-size:19px;line-height:46px}
+ .top{position:absolute;justify-content:space-between}.top .sea{display:none}
+ .panel{margin-inline:14px;margin-top:26svh}.stop{padding-bottom:20svh}.stop h2{height:84svh}.all .panel{margin-top:0}
+ .hud{top:0;left:0;right:0;bottom:auto;padding:9px 14px 11px;align-items:center}.hud svg{width:52px}.hud>div{white-space:nowrap;display:flex;gap:6px 16px;align-items:center;flex:1}.bar{margin:0}.top{top:72px}.pole a{font-size:13px;padding:7px 9px}
+ .all{padding-top:84svh}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="ground" aria-hidden="true"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="poles"></div>
+<div class="top"><a class="home" href="#top">O‘AHU</a><div class="lang" role="group" aria-label="Language"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en">English</button></div><div class="sea"><div class="lang" role="group" aria-label="Season / 季節"><button data-sea="s"><span class="en" lang="en">Summer <small>May–Sep</small></span><span class="ja" lang="ja">夏 <small>5〜9月</small></span></button><button data-sea="w"><span class="en" lang="en">Winter <small>Oct–Apr</small></span><span class="ja" lang="ja">冬 <small>10〜4月</small></span></button></div></div></div>
+<div class="hud" id="hud" aria-hidden="true"><svg id="loc" viewBox="0 0 1000 818"></svg><div><div id="ll"></div><div id="km"></div><div class="bar" id="bar"></div></div></div>
+
+<section class="hero" id="top">
+  <h1 style="--m:3"><span class="en" lang="en" data-p=".12">O<span class="ok">‘</span>AHU</span><span class="ja" lang="ja" data-p=".12">オアフ</span></h1>
+  <div class="intro">
+    <div><p class="en" lang="en">Real satellite pictures, clouds included. Scroll and the camera drops to thirteen parts of the island. The poles stand exactly where the food, beaches and trails are.</p>
+    <p class="ja" lang="ja">本物の衛星写真です。雲もそのまま。スクロールすると、島の13か所へ降りていきます。ポールが立っているのは、食べる場所、泳ぐ場所、登る場所の実際の位置です。</p>
+    <p class="src"><span class="en" lang="en">Contains modified Copernicus Sentinel data 2023, 2026</span><span class="ja" lang="ja">Copernicus Sentinelデータ（2023年・2026年）を加工して使用</span></p>
+    <div class="sea"><div class="lang" role="group" aria-label="Season / 季節"><button data-sea="s"><span class="en" lang="en">Summer <small>May–Sep</small></span><span class="ja" lang="ja">夏 <small>5〜9月</small></span></button><button data-sea="w"><span class="en" lang="en">Winter <small>Oct–Apr</small></span><span class="ja" lang="ja">冬 <small>10〜4月</small></span></button></div><p class="sum"><span class="en" lang="en">In summer the North Shore is calm, so every beach is shown.</span><span class="ja" lang="ja">夏はノースショアの海も穏やかなので、すべてのビーチを表示しています。</span></p><p class="win"><span class="en" lang="en">Sunset, ‘Ehukai and Waimea Bay are hidden, because the winter waves there are dangerous.</span><span class="ja" lang="ja">冬は波が危険な、サンセット、エフカイ、ワイメア・ベイの3つのビーチを除いています。</span></p></div></div>
+    <nav id="nav" aria-label="Stops"></nav>
+  </div>
+</section>
+<main id="stops"></main>
+<section class="all" id="all"><div class="panel"><h2><span class="en" lang="en">WHOLE ISLAND</span><span class="ja" lang="ja">島ぜんぶ</span></h2><p class="en" lang="en">All <span data-n></span> places, best rated first. Tap one to fly back to it.</p><p class="ja" lang="ja">全<span data-n></span>か所を評価の高い順に。タップするとその場所へ戻ります。</p><div class="sea"><div class="lang" role="group" aria-label="Season / 季節"><button data-sea="s"><span class="en" lang="en">Summer <small>May–Sep</small></span><span class="ja" lang="ja">夏 <small>5〜9月</small></span></button><button data-sea="w"><span class="en" lang="en">Winter <small>Oct–Apr</small></span><span class="ja" lang="ja">冬 <small>10〜4月</small></span></button></div><p class="sum"><span class="en" lang="en">In summer the North Shore is calm, so every beach is shown.</span><span class="ja" lang="ja">夏はノースショアの海も穏やかなので、すべてのビーチを表示しています。</span></p><p class="win"><span class="en" lang="en">Sunset, ‘Ehukai and Waimea Bay are hidden, because the winter waves there are dangerous.</span><span class="ja" lang="ja">冬は波が危険な、サンセット、エフカイ、ワイメア・ベイの3つのビーチを除いています。</span></p></div><ul id="list"></ul></div></section>
+
+<script src="places.js"></script><script src="more.js"></script><script src="credits.js"></script><script src="geo.js"></script><script src="kit.js"></script>
+<script>
+{
+const P=PLACES,{t,pair,maps,cnt}=KIT,$=i=>document.getElementById(i);
+const okn=s=>s.replace('‘','<span class="ok">‘</span>');
+/* satellite frame: 8200 x 6493 native pixels, web mercator */
+const FW=8200,FH=6493,my=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360)),MT=my(21.76),MB=my(21.20);
+const px=([la,lo])=>[(lo+158.34)/.76*FW,(MT-my(la))/(MT-MB)*FH];
+const inv=(x,y)=>[(2*Math.atan(Math.exp(MT-y/FH*(MT-MB)))-Math.PI/2)*180/Math.PI,x/FW*.76-158.34];
+const MPP=.76*111320*Math.cos(21.48*Math.PI/180)/FW;
+const CR={south:[.60537,.76005],town:[.54085,.70476],hanauma:[.76329,.76375],makapuu:[.7961,.70122],kailua:[.7172,.57277],byodo:[.58268,.50377],kualoa:[.57598,.36208],kahuku:[.41451,.0673],pipeline:[.30268,.07978],waimea:[.26988,.13876],haleiwa:[.22646,.21562],koolina:[.20146,.68612],hauula:[.487805,.215617]},CW=1400,CH=1100;
+/* neighbouring tile, where a stop runs past its own */
+const EX={kahuku:'hauula',kualoa:'hauula'};
+/* id, crop, titles, places, photo, photo alt, camera roll */
+const S=[
+ ['waikiki','south','WAIKĪKĪ','ワイキキ',['waffle','iyasume','konacoffee','pokefix','pitstop','steakshack','htshave','mpwaikiki'],'waikiki',['Waikīkī seen from the water','海から見たワイキキ'],-7,2.1],
+ ['diamond-head','south','DIAMOND HEAD','ダイヤモンドヘッド',['sweetes','leonards','paicafe','guava','oahugrill','kaimana','diamond','kcc'],'diamond2',['Diamond Head crater from the air','上空から見たダイヤモンドヘッド'],5,1.7],
+ ['honolulu','town','HONOLULU','ホノルル',['fete','highway','helenas','liliha','hook','manoa','alamoana'],'palms',['Palms and hotels in Honolulu','ホノルルのヤシとホテル'],5],
+ ['hawaii-kai','hanauma','HAWAI‘I KAI','ハワイカイ',['mala','moena','hanauma'],'hanauma',['Hanauma Bay','ハナウマ湾'],8,1.6],
+ ['makapuu-point','makapuu','MAKAPU‘U','マカプウ',['hicafe','makapuu','waimanalo'],'light',['Makapu‘u lighthouse','マカプウ灯台'],-8],
+ ['kailua-town','kailua','KAILUA','カイルア',['overeasy','paia','kailua','lanikai'],'kailua',['Kayaks at Kailua Beach','カイルア・ビーチのカヤック'],7],
+ ['windward','byodo','KĀNE‘OHE','カネオヘ',['adelas','haleiwajoes','byodo','pali'],'byodo',['Byodo-In Temple under the Ko‘olau cliffs','コオラウの崖の下の平等院'],-6],
+ ['kualoa-valley','kualoa','KUALOA','クアロア',['poi','bobos','kualoa'],'kualoa2',['The cliffs at Kualoa','クアロアの断崖'],6],
+ ['kahuku','kahuku','KAHUKU','カフク',['alohashrimp','kfarms','gunstock'],null,0,-7],
+ ['northshore','pipeline','NORTH SHORE','ノースショア',['teds','pupukea','sunset','pipeline'],'surfer2',['A surfer on the North Shore','ノースショアのサーファー'],6],
+ ['waimea-bay','waimea','WAIMEA','ワイメア',['seven','valley','waimea'],'waimea',['Waimea Bay','ワイメア・ベイ'],-8],
+ ['haleiwa','haleiwa','HALE‘IWA','ハレイワ',['shaveice','jennys','bowls'],null,0,7,1.6],
+ ['ko-olina','koolina','KO OLINA','コオリナ',['monkeypod','brokeda','koolina'],null,0,-6,1.9]
+],N=S.length,mp=p=>p.q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q):maps(p);
+$('nav').innerHTML=S.map(s=>`<a href="#${s[0]}">${t(okn(s[2]),s[3])}</a>`).join('');
+const dg=(v,a,b)=>Math.abs(v).toFixed(3)+'° '+(v<0?b:a);
+$('stops').innerHTML=S.map(([id,c,en,ja,pl,ph,alt])=>`<section class="stop" id="${id}" style="--m:${ja.length}"><h2>${t(okn(en),ja)}</h2><div class="panel">${ph?`<figure><img src="${ph}.jpg" alt="${alt[0]} / ${alt[1]}" loading="lazy" width="800" height="533"><figcaption><a href="${CREDITS[ph][2]}" target="_blank" rel="noopener">${CREDITS[ph][0].split(/\s*\(/)[0]}</a>, <a href="${CREDITS[ph][3]}" target="_blank" rel="noopener">${CREDITS[ph][1]}</a>, ${t('cropped','トリミング')}</figcaption></figure>`:''}${pl.map(k=>{const p=P[k];return `<article class="pl${p.sum?' sum':''}" id="${k}"><b>${p.g.toFixed(1)}<small>Yelp<br>${t(cnt(p.c),cnt(p.c,1))}</small></b><h3>${t(p.en,p.ja)}</h3>${p.dish?`<p class="dish">${pair(p.dish)}</p>`:''}<p class="d">${pair(p.d)}</p><p class="tip">${pair(p.tip)}</p><a href="${mp(p)}" target="_blank" rel="noopener">${t('Open in Maps','地図で開く')}</a></article>`}).join('')}</div></section>`).join('');
+const on=S.flatMap(s=>s[4]);
+$('list').innerHTML=[...on].sort((a,b)=>(P[b].g||0)-(P[a].g||0)||(P[b].c||0)-(P[a].c||0)).map(k=>`<li${P[k].sum?' class="sum"':''}><a href="#${k}">${t(P[k].en,P[k].ja)}<i>${P[k].g?P[k].g.toFixed(1):'—'}</i></a></li>`).join('');
+
+/* poles */
+const poles=[];const mk=(key,ll,en,ja,href,stop)=>{const e=document.createElement('div');e.className='pole';e.innerHTML=`<a href="${href}" tabindex="-1">${t(en,ja)}</a>`;$('poles').append(e);const[x,y]=px(ll);poles.push({e,x,y,stop,h:60,a:0,sum:(P[key]||{}).sum})};
+S.forEach((s,i)=>s[4].forEach(k=>mk(k,P[k].ll,P[k].en,P[k].ja.replace(/（.*/,''),'#'+k,i)));
+S.forEach(s=>{const q=s[4].map(k=>px(P[k].ll)),c=[0,1].map(a=>q.reduce((u,v)=>u+v[a],0)/q.length);mk(s[0],inv(...c),s[2][0]+s[2].slice(1).toLowerCase().replace(/ (.)/,(m,a)=>' '+a.toUpperCase()).replace('‘i','‘i'),s[3],'#'+s[0],99)});
+
+/* pictures */
+const pic=(src,cb)=>{const i=new Image();i.decoding='async';i.onload=()=>{i.ok=1;cb&&cb();kick(1)};i.src=src;return i};
+const g=$('ground').getContext('2d'),k2=$('sky').getContext('2d');let W=0,H=0,D=1;
+const base=pic('oahu.jpg'),crop={};const need=n=>crop[n]||(crop[n]=pic('z-'+n+'.webp'));
+const cl=[0,1,2].map(i=>{const o={};o.i=pic(`cloud${i}.webp`,()=>{const c=o.sh=document.createElement('canvas');c.width=275;c.height=225;const x=c.getContext('2d');x.drawImage(o.i,0,0,275,225);x.globalCompositeOperation='source-in';x.fillStyle='#04101c';x.fillRect(0,0,275,225)});return o});
+/* image, x, y, size, height, flip, turn */
+const CL=[[0,700,1500,7.4,.62,1,.2],[1,7000,1300,6.4,.75,-1,.5],[2,5300,3900,4.8,.86,1,-.3],[0,7000,5700,6.6,.68,-1,1.1],[1,1500,5600,7.2,.55,1,2.2],[2,3300,2200,4.4,.92,-1,.8],[1,3700,400,5.6,.7,1,-.9]];
+
+const off=p=>p.sum&&document.documentElement.dataset.s=='w';
+/* camera keys, in scroll order */
+let keys=[],mob=false,s0=1,sf=.2;
+const topOf=e=>{let y=0;while(e){y+=e.offsetTop;e=e.offsetParent}return y};
+const shown=k=>!off(P[k]);
+const plan=()=>{W=innerWidth;const probe=$('ground');H=probe.clientHeight||innerHeight;D=Math.min(mob?2:1.75,devicePixelRatio||1);mob=W<=760;const vh=innerHeight;
+ for(const c of[$('ground'),$('sky')]){c.width=Math.round(W*D);c.height=Math.round(H*D)}
+ s0=Math.max(W/1400,H/1040);if(mob)s0=Math.max(H/1000,.8);sf=mob?W/7500:Math.min(W/7300,H/5600);
+ const pw=mob?0:S&&document.querySelector('.panel').offsetWidth+W*.03,mid=[FW*.49,FH*.5];keys=[];
+ const K=(y,x,Y,s,r,cx,cy,st,pa,mode)=>keys.push({y,x,Y,s,r,cx,cy,st,pa,mode});
+ K(0,FW*.5,FH*.5,sf*(mob?1.050:1.08),0,W/2,H*.5,-1,0,0);K(vh*.62,FW*.52,FH*.56,sf*1.7,-4,W/2,H*.46,-1,0,0);
+ S.forEach((s,i)=>{const e=$(s[0]),y=topOf(e),p=e.querySelector('.panel'),py=topOf(p),ph=p.offsetHeight,c=CR[s[1]],cc=[c[0]*FW+CW/2,c[1]*FH+CH/2],q=s[4].filter(shown).map(k=>px(P[k].ll)),m=[0,1].map(a=>(Math.min(...q.map(v=>v[a]))+Math.max(...q.map(v=>v[a])))/2);
+  const r=mob?s[7]*.5:s[7],fx=(W-pw)/2,f=s[8]?1:mob?.62:.55,X=m[0]*f+cc[0]*(1-f),Y=m[1]*f+cc[1]*(1-f);
+  /* keep every pole of the stop inside the open part of the frame */
+  const spanX=Math.max(...q.map(v=>v[0]))-Math.min(...q.map(v=>v[0])),spanY=Math.max(...q.map(v=>v[1]))-Math.min(...q.map(v=>v[1])),fit=Math.min(s[8]&&mob?Math.min(i?1.5:1.8,s[8]):s[8]||1.12,(W-pw)*(mob?.62:.66)/Math.max(60,spanX)/s0,H*(mob?.5:.56)/Math.max(60,spanY)/s0);
+  K(y,cc[0]*.6+m[0]*.4,cc[1]*.6+m[1]*.4,s0*.93,r*.4,W/2,H/2,i,0,1);
+  K(py-vh*(mob?.8:.72),fit<.98?m[0]:X,fit<.98?m[1]:Y,s0*fit,r,fx,H*(mob?.44:.56),i,1,0);
+  K(py+ph-vh*.62,(fit<.98?m[0]:X)+(s[8]?0:30),(fit<.98?m[1]:Y)-(s[8]?6:24),s0*fit*(s[8]?1.03:1.1),r*1.35,fx,H*(mob?.44:.56),i,1,0)});
+ const A=topOf($('all')),ax=mob?W/2:(W-pw)/2;K(A-vh*(mob?.12:0),FW*.5,FH*.5,mob?sf*1.02:Math.min((W-pw)/6700,H/5600),0,ax,H*(mob?.44:.5),99,1,1);K(A+vh*4,FW*.5,FH*.5,mob?sf*1.02:Math.min((W-pw)/6700,H/5600),0,ax,H*(mob?.44:.5),99,1,0);
+ /* stagger the labels so they never sit on each other */
+ for(let i=0;i<=N;i++){const key=i<N?keys[2+i*3+1]:keys[keys.length-1],set=poles.filter(p=>p.stop==(i<N?i:99)&&!off(p)).map(p=>{const[x,y]=proj(key,p.x,p.y);const a=p.e.firstChild;return{p,x,y,w:a.offsetWidth||120,h:a.offsetHeight||32}}).sort((a,b)=>b.y-a.y),done=[];
+  /* a label hangs right of its pole, or left where that keeps the pole shorter */
+  const lift=(o,x0)=>{let h=i<N?(mob?46:64):26,ok=0;while(!ok&&h<600){ok=1;for(const d of done)if(x0<d.x1+4&&x0+o.w>d.x0-4&&o.y-h-o.h<d.y1+7&&o.y-h>d.y0-7){ok=0;h+=6;break}if(ok)for(const d of set)if(d!==o&&d.x>x0-8&&d.x<x0+o.w+8&&d.y>o.y-h-o.h-8&&d.y<o.y-h+8){ok=0;h+=6;break}}return h};
+  for(const o of set){const a=o.p.e.firstChild,must=o.x+o.w>W-(mob?6:pw)-4,sh=must&&mob?Math.max(0,Math.min(o.w,10-o.x+o.w)):mob?Math.max(0,Math.min(o.w,10-o.x)):0,l=o.x-o.w,hr=must?1e3:lift(o,o.x+sh),hl=must?lift(o,l+sh):i<N&&l>=10?lift(o,l):1e3,flip=hl<hr,x0=(flip?l:o.x)+(must||!flip?sh:0),h=Math.min(hl,hr);
+   a.style.left=flip?'auto':'';a.style.right=flip?'-1px':'';a.style.translate=x0!=(flip?l:o.x)?sh+'px 0':'';o.p.h=h;done.push({x0,x1:x0+o.w,y0:o.y-h-o.h,y1:o.y-h})}
+  /* on a phone, slide a busy stop down so its top label clears the bar */
+  if(mob&&i<N){const d=Math.max(0,Math.min(74-Math.min(...done.map(v=>v.y0)),H*.7-Math.max(...set.map(v=>v.y))));keys[2+i*3+1].cy+=d;keys[2+i*3+2].cy+=d}}
+ kick(1)};
+const proj=(c,x,y)=>{const a=c.r*Math.PI/180,dx=(x-c.x)*c.s,dy=(y-c.Y)*c.s;return[c.cx+dx*Math.cos(a)-dy*Math.sin(a),c.cy+dx*Math.sin(a)+dy*Math.cos(a)]};
+const L=(a,b,f)=>a+(b-a)*f,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const cam=y=>{let i=0;while(i<keys.length-2&&y>keys[i+1].y)i++;const a=keys[i],b=keys[i+1];let f=sm((y-a.y)/Math.max(1,b.y-a.y));if(KIT.still)f=y-a.y>(b.y-a.y)*.5?1:0;
+ const o={};for(const k of['x','Y','r','cx','cy'])o[k]=L(a[k],b[k],f);o.s=Math.exp(L(Math.log(a.s),Math.log(b.s),f));if(b.mode&&i>0&&i<keys.length-3){const d=Math.hypot(b.x-a.x,b.Y-a.Y),dip=Math.min(.66,.32+d/7000);o.s*=1-dip*Math.sin(f*Math.PI)**1.5}
+ o.st=f<.5?a.st:b.st;o.pa=a.st==b.st?L(a.pa,b.pa,f):f<.5?a.pa*(1-f*4):b.pa*(f*2-1);if(a.st==b.st&&!a.pa)o.pa=sm((f-.45)*2);return o};
+let tgt=0,cur=-1,raf=0,force=1;
+const kick=f=>{if(f)force=1;if(!raf)raf=requestAnimationFrame(loop)};
+const loop=()=>{raf=0;if(!keys.length)return;if(cur<0||KIT.still||Math.abs(tgt-cur)>innerHeight*3){if(cur!==tgt)force=1;cur=tgt}const d=tgt-cur;if(Math.abs(d)>.4){cur+=d*.16;kick()}else cur=tgt;if(Math.abs(d)>.05||force){force=0;draw(cam(cur))}};
+const put=(ctx,c,im,x,y,w,h)=>{const a=c.r*Math.PI/180,s=c.s*D;ctx.setTransform(s*Math.cos(a),s*Math.sin(a),-s*Math.sin(a),s*Math.cos(a),c.cx*D,c.cy*D);ctx.drawImage(im,x-c.x,y-c.Y,w,h)};
+const draw=c=>{
+ if(cur>topOf($('all'))+$('all').offsetHeight)return;
+ g.setTransform(1,0,0,1,0,0);g.fillStyle=SEA;g.fillRect(0,0,W*D,H*D);g.imageSmoothingQuality='high';
+ if(base.ok)put(g,c,base,0,0,FW,FH);
+ /* sharp 10 m tiles fade in as we come down */
+ const al=sm((c.s/s0-.26)/.3);if(c.st>=0&&c.st<N)[c.st-1,c.st,c.st+1].forEach(i=>{if(S[i]){need(S[i][1]);EX[S[i][1]]&&need(EX[S[i][1]])}});
+ if(al>.01){g.globalAlpha=al;for(const n in crop){const im=crop[n];if(!im.ok)continue;const x=CR[n][0]*FW,y=CR[n][1]*FH,[sx,sy]=proj(c,x+CW/2,y+CH/2),R=900*c.s;if(sx>-R&&sx<W+R&&sy>-R&&sy<H+R)put(g,c,im,x,y,CW,CH)}g.globalAlpha=1}
+ /* clouds live above the ground, so they slide faster and swell as we pass */
+ k2.setTransform(1,0,0,1,0,0);k2.clearRect(0,0,W*D,H*D);const q=c.s/s0;
+ if(!KIT.still||c.st<0)for(const[i,x,y,z,h,fl,tn]of CL){const im=cl[i];if(!im.i.ok)continue;const v=h*q*1.150,a=1-sm((v-.34)/.36);if(a<=.01)continue;const f=1/(1-Math.min(.86,v)),w=1100*z,hh=900*z;
+  const[gx,gy]=proj(c,x+190,y+240);g.setTransform(D*c.s*fl,0,0,D*c.s,gx*D,gy*D);g.rotate(tn);g.globalAlpha=.42*a;g.drawImage(im.sh,-w/2,-hh/2,w,hh);g.globalAlpha=1;
+  const[sx,sy]=proj(c,x,y),X=W/2+(sx-W/2)*f,Y=H/2+(sy-H/2)*f;k2.setTransform(D*c.s*f*fl,0,0,D*c.s*f,X*D,Y*D);k2.rotate(tn);k2.globalAlpha=a*.96;k2.drawImage(im.i,-w/2,-hh/2,w,hh)}
+ k2.globalAlpha=1;
+ for(const p of poles){const o=p.stop==c.st&&!off(p)?Math.max(0,Math.min(1,c.pa)):0;if(!o){if(p.a){p.e.style.visibility='hidden';p.e.style.opacity=0;p.a=0}continue}const[x,y]=proj(c,p.x,p.y);p.a=o;p.e.style.cssText=`visibility:visible;z-index:${Math.round(y)+5000};opacity:${Math.min(1,o*1.6).toFixed(2)};transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px);--h:${(p.h*sm(o)).toFixed(0)}px`}
+ /* readout: position, true scale, locator */
+ const[la,lo]=inv(c.x,c.Y);$('ll').textContent=dg(la,'N','S')+'  '+dg(lo,'E','W');const mpp=MPP/c.s,opt=[200,500,1000,2000,5000,10000,20000],m=opt.find(v=>v/mpp>(mob?38:62))||20000;$('bar').style.width=(m/mpp).toFixed(0)+'px';$('km').textContent=m>=1000?m/1000+' km':m+' m';
+ const vx=lon=>(lon+158.30)/.67*1000,ww=W/c.s/FW*.76/.67*1000,hh2=H/c.s/FH*(MT-MB)*KY,[lx,ly]=KIT.xy([la,lo]);const rc=$('lr');rc.setAttribute('x',lx-ww/2);rc.setAttribute('y',ly-hh2/2);rc.setAttribute('width',ww);rc.setAttribute('height',hh2)};
+const KY=1000/(.67*Math.PI/180);let SEA='#040f2d';
+$('loc').innerHTML=`<path d="${GEO.c.coastSimple||GEO.c.coast}" fill="#fff" fill-rule="evenodd"/><rect id="lr" fill="#ff4a2b55" stroke="#ff4a2b" stroke-width="16"/>`;
+KIT.onScroll(s=>{tgt=s;kick()});
+/* season switch: starts on the season it is in Hawai‘i now, then remembers the choice */
+const R=document.documentElement;
+const season=(v,b)=>{const a=b&&b.closest('.panel,.intro')||document.elementsFromPoint(innerWidth*.7,innerHeight*.5).map(e=>e.closest('.stop,.all,.hero')).find(Boolean),y=a&&b?b.closest('.top')?a.getBoundingClientRect().top:b.getBoundingClientRect().top:0;
+ R.style.overflowAnchor='none';R.dataset.s=v;document.querySelectorAll('[data-sea]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.sea==v));document.querySelectorAll('[data-n]').forEach(e=>e.textContent=on.filter(shown).length);
+ if(a&&b){const n=(b.closest('.top')?a:b).getBoundingClientRect().top;scrollBy({top:n-y,behavior:'instant'})}plan();setTimeout(()=>R.style.overflowAnchor='',200)};
+let sv;try{sv=localStorage.getItem('oahu-season')}catch{}
+const mon=new Date(Date.now()-36e6).getUTCMonth()+1;
+document.querySelectorAll('[data-sea]').forEach(b=>b.onclick=()=>{season(b.dataset.sea,b);try{localStorage.setItem('oahu-season',b.dataset.sea)}catch{}});
+season(sv=='s'||sv=='w'?sv:mon>4&&mon<10?'s':'w');
+/* a link straight to a summer beach shows it */
+const hs=()=>{const k=location.hash.slice(1);if(P[k]&&!shown(k)){season('s');$(k).scrollIntoView()}};addEventListener('hashchange',hs);hs();
+/* measure the squeezed letters so every name fills the same width */
+const fitT=()=>{g.setTransform(1,0,0,1,0,0);g.font='400 100px "Six Caps"';document.querySelectorAll('h1 .en,.stop h2 .en').forEach(e=>e.style.setProperty('--rw',(g.measureText(e.textContent).width/100).toFixed(3)));
+ document.querySelectorAll('h1 .ja,.stop h2 .ja').forEach(e=>{const m=e.textContent.length,z=Math.min(innerHeight*.4,innerWidth*.88/m);e.style.setProperty('--sy',Math.min(3.2,innerHeight*.8/z).toFixed(2))})};
+document.fonts.load('100px "Six Caps"').then(fitT);addEventListener('resize',fitT);
+let pt=0;const re=()=>{clearTimeout(pt);pt=setTimeout(plan,60)};
+addEventListener('resize',re);addEventListener('lang',re);addEventListener('load',plan);document.fonts.ready.then(plan);new ResizeObserver(re).observe($('stops'));
+need('south');KIT.go();
+}
+</script>
+</body>
+</html>
