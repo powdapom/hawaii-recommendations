@@ -9,8 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Six+Caps&family=Murecho:wght@100..900&display=swap">
 <style>
 :root{color-scheme:light;--sea:#040f2d;--ink:#07253b;--paper:#f5f9f8;--hot:#ff4a2b;--six:'Six Caps','Murecho',sans-serif;--mu:'Murecho','Hiragino Sans',sans-serif;--pw:470px;--x:0px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gl:max(2.4vw,14px,env(safe-area-inset-left,0px));--gr:max(2.4vw,14px,env(safe-area-inset-right,0px))}
-/* viewport-fit=cover lets the map reach the very bottom of a phone screen. Without it the browser fills that strip with the page colour.
-   The map also runs on past the screen edge, behind the browser's own toolbar. */
+/* phones: the map runs on past the screen edge, behind the browser's own toolbar */
 @media(pointer:coarse){:root{--x:120px}.hero h1{height:calc(100svh - 28px)!important;width:70vw;margin-inline:auto;overflow:visible!important}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -167,9 +166,12 @@ const CL=[[0,700,1500,7.4,.62,1,.2],[1,7000,1300,6.4,.75,-1,.5],[2,5300,3900,4.8
 
 const off=p=>p.sum&&document.documentElement.dataset.s=='w';
 /* camera keys, in scroll order */
-let keys=[],mob=false,s0=1,sf=.2;
+let keys=[],cards=[],mob=false,s0=1,sf=.2;
 const topOf=e=>{let y=0;while(e){y+=e.offsetTop;e=e.offsetParent}return y};
 const shown=k=>!off(P[k]);
+/* iPhone Safari shades the area behind its toolbar with the page's background colour.
+   So on phones the page is white while a white card is at the foot of the screen, and sea blue while the map is. */
+let white=null;const foot=()=>{const y=scrollY+innerHeight-2,v=X>0&&cards.some(([a,b])=>y>=a&&y<b);if(v!==white){white=v;document.body.style.backgroundColor=v?'var(--paper)':''}};
 const plan=()=>{W=innerWidth;const probe=$('ground');X=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--x'))||0;H=probe.clientHeight-X||innerHeight;D=Math.min(mob?2:1.75,devicePixelRatio||1);mob=W<=760;const vh=innerHeight;
  for(const c of[$('ground'),$('sky')]){c.width=Math.round(W*D);c.height=Math.round((H+X)*D)}
  s0=Math.max(W/1400,H/1040);if(mob)s0=Math.max(H/1000,.8);sf=mob?W/7500:Math.min(W/7300,H/5600);
@@ -191,7 +193,8 @@ const plan=()=>{W=innerWidth;const probe=$('ground');X=parseFloat(getComputedSty
   for(const o of set){const a=o.p.e.firstChild,must=o.x+o.w>W-(mob?6:pw)-4,sh=must&&mob?Math.max(0,Math.min(o.w,10-o.x+o.w)):mob?Math.max(0,Math.min(o.w,10-o.x)):0,l=o.x-o.w,hr=must?1e3:lift(o,o.x+sh),hl=must?lift(o,l+sh):i<N&&l>=10?lift(o,l):1e3,flip=hl<hr,x0=(flip?l:o.x)+(must||!flip?sh:0),h=Math.min(hl,hr);
    a.style.left=flip?'auto':'';a.style.right=flip?'-1px':'';a.style.translate=x0!=(flip?l:o.x)?sh+'px 0':'';o.p.h=h;done.push({x0,x1:x0+o.w,y0:o.y-h-o.h,y1:o.y-h})}
   /* on a phone, slide a busy stop down so its top label clears the bar */
-  if(mob&&i<N){const d=Math.max(0,Math.min(74-Math.min(...done.map(v=>v.y0)),H*.7-Math.max(...set.map(v=>v.y))));keys[2+i*3+1].cy+=d;keys[2+i*3+2].cy+=d}}
+  if(mob&&i<N){const d=Math.max(0,Math.min(74-Math.min(...done.map(v=>v.y0)),H*.76-Math.max(...set.map(v=>v.y))));keys[2+i*3+1].cy+=d;keys[2+i*3+2].cy+=d}}
+ cards=[...document.querySelectorAll('.intro,.panel')].map(e=>{const a=topOf(e);return[a,a+e.offsetHeight]});foot();
  kick(1)};
 const proj=(c,x,y)=>{const a=c.r*Math.PI/180,dx=(x-c.x)*c.s,dy=(y-c.Y)*c.s;return[c.cx+dx*Math.cos(a)-dy*Math.sin(a),c.cy+dx*Math.sin(a)+dy*Math.cos(a)]};
 const L=(a,b,f)=>a+(b-a)*f,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
@@ -221,7 +224,7 @@ const draw=c=>{
  const vx=lon=>(lon+158.30)/.67*1000,ww=W/c.s/FW*.76/.67*1000,hh2=H/c.s/FH*(MT-MB)*KY,[lx,ly]=KIT.xy([la,lo]);const rc=$('lr');rc.setAttribute('x',lx-ww/2);rc.setAttribute('y',ly-hh2/2);rc.setAttribute('width',ww);rc.setAttribute('height',hh2)};
 const KY=1000/(.67*Math.PI/180);let SEA='#040f2d';
 $('loc').innerHTML=`<path d="${GEO.c.coastSimple||GEO.c.coast}" fill="#fff" fill-rule="evenodd"/><rect id="lr" fill="#ff4a2b55" stroke="#ff4a2b" stroke-width="16"/>`;
-KIT.onScroll(s=>{tgt=s;kick()});
+KIT.onScroll(s=>{tgt=s;foot();kick()});
 /* season switch: starts on the season it is in Hawai‘i now, then remembers the choice */
 const R=document.documentElement;
 const season=(v,b)=>{const a=b&&b.closest('.panel,.intro')||document.elementsFromPoint(innerWidth*.7,innerHeight*.5).map(e=>e.closest('.stop,.all,.hero')).find(Boolean),y=a&&b?b.closest('.top')?a.getBoundingClientRect().top:b.getBoundingClientRect().top:0;
