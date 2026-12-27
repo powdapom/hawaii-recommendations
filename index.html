@@ -43,9 +43,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none
 /* hero */
 .hero{position:relative;height:178svh}
 .hero h1{--cap:92svh;position:sticky;top:0;height:100svh;z-index:1;display:grid;place-items:center;overflow:clip}
-h1 .en,.stop h2 .en{font:400 min(var(--cap,100svh),calc(92vw/var(--rw,2)))/.82 var(--six);white-space:nowrap}
-/* tall, squeezed kana to match the squeezed Latin */
-h1 .ja,.stop h2 .ja{font:700 min(40svh,calc(88vw/var(--m)))/1 var(--mu);letter-spacing:-.04em;white-space:nowrap;transform:scaleY(var(--sy,2))}
+h1 .big,.stop h2 .big{font:400 min(var(--cap,100svh),calc(92vw/var(--rw,2)))/.82 var(--six);white-space:nowrap}
 .ok{margin-inline:-.03em -.11em}
 .intro{position:absolute;z-index:3;left:max(5vw,16px);bottom:18svh;right:max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:4vw;background:var(--paper);color:var(--ink);padding:38px 40px 34px}
 .intro p{font-size:19px;line-height:1.7;max-width:38ch}
@@ -101,7 +99,7 @@ h1 .ja,.stop h2 .ja{font:700 min(40svh,calc(88vw/var(--m)))/1 var(--mu);letter-s
 <div class="hud" id="hud" aria-hidden="true"><svg id="loc" viewBox="0 0 1000 818"></svg><div><div id="ll"></div><div id="km"></div><div class="bar" id="bar"></div></div></div>
 
 <section class="hero" id="top">
-  <h1 style="--m:3"><span class="en" lang="en" data-p=".12">O<span class="ok">‘</span>AHU</span><span class="ja" lang="ja" data-p=".12">オアフ</span></h1>
+  <h1><span class="big" lang="en" data-p=".12">O<span class="ok">‘</span>AHU</span></h1>
   <div class="intro">
     <div><p class="en" lang="en">Real satellite pictures, clouds included. Scroll and the camera drops to thirteen parts of the island. The poles stand exactly where the food, beaches and trails are.</p>
     <p class="ja" lang="ja">本物の衛星写真です。雲もそのまま。スクロールすると、島の13か所へ降りていきます。ポールが立っているのは、食べる場所、泳ぐ場所、登る場所の実際の位置です。</p>
@@ -144,7 +142,7 @@ const S=[
 ],N=S.length,mp=p=>p.q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q):maps(p);
 $('nav').innerHTML=S.map(s=>`<a href="#${s[0]}">${t(okn(s[2]),s[3])}</a>`).join('');
 const dg=(v,a,b)=>Math.abs(v).toFixed(3)+'° '+(v<0?b:a);
-$('stops').innerHTML=S.map(([id,c,en,ja,pl,ph,alt])=>`<section class="stop" id="${id}" style="--m:${ja.length}"><h2>${t(okn(en),ja)}</h2><div class="panel">${ph?`<figure><img src="${ph}.jpg" alt="${alt[0]} / ${alt[1]}" loading="lazy" width="800" height="533"><figcaption><a href="${CREDITS[ph][2]}" target="_blank" rel="noopener">${CREDITS[ph][0].split(/\s*\(/)[0]}</a>, <a href="${CREDITS[ph][3]}" target="_blank" rel="noopener">${CREDITS[ph][1]}</a>, ${t('cropped','トリミング')}</figcaption></figure>`:''}${pl.map(k=>{const p=P[k];return `<article class="pl${p.sum?' sum':''}" id="${k}"><b>${p.g.toFixed(1)}<small>Yelp<br>${t(cnt(p.c),cnt(p.c,1))}</small></b><h3>${t(p.en,p.ja)}</h3>${p.dish?`<p class="dish">${pair(p.dish)}</p>`:''}<p class="d">${pair(p.d)}</p><p class="tip">${pair(p.tip)}</p><a href="${mp(p)}" target="_blank" rel="noopener">${t('Open in Maps','地図で開く')}</a></article>`}).join('')}</div></section>`).join('');
+$('stops').innerHTML=S.map(([id,c,en,ja,pl,ph,alt])=>`<section class="stop" id="${id}"><h2><span class="big" lang="en">${okn(en)}</span></h2><div class="panel">${ph?`<figure><img src="${ph}.jpg" alt="${alt[0]} / ${alt[1]}" loading="lazy" width="800" height="533"><figcaption><a href="${CREDITS[ph][2]}" target="_blank" rel="noopener">${CREDITS[ph][0].split(/\s*\(/)[0]}</a>, <a href="${CREDITS[ph][3]}" target="_blank" rel="noopener">${CREDITS[ph][1]}</a>, ${t('cropped','トリミング')}</figcaption></figure>`:''}${pl.map(k=>{const p=P[k];return `<article class="pl${p.sum?' sum':''}" id="${k}"><b>${p.g.toFixed(1)}<small>Yelp<br>${t(cnt(p.c),cnt(p.c,1))}</small></b><h3>${t(p.en,p.ja)}</h3>${p.dish?`<p class="dish">${pair(p.dish)}</p>`:''}<p class="d">${pair(p.d)}</p><p class="tip">${pair(p.tip)}</p><a href="${mp(p)}" target="_blank" rel="noopener">${t('Open in Maps','地図で開く')}</a></article>`}).join('')}</div></section>`).join('');
 const on=S.flatMap(s=>s[4]);
 $('list').innerHTML=[...on].sort((a,b)=>(P[b].g||0)-(P[a].g||0)||(P[b].c||0)-(P[a].c||0)).map(k=>`<li${P[k].sum?' class="sum"':''}><a href="#${k}">${t(P[k].en,P[k].ja)}<i>${P[k].g?P[k].g.toFixed(1):'—'}</i></a></li>`).join('');
 
@@ -230,8 +228,7 @@ season(sv=='s'||sv=='w'?sv:mon>4&&mon<10?'s':'w');
 /* a link straight to a summer beach shows it */
 const hs=()=>{const k=location.hash.slice(1);if(P[k]&&!shown(k)){season('s');$(k).scrollIntoView()}};addEventListener('hashchange',hs);hs();
 /* measure the squeezed letters so every name fills the same width */
-const fitT=()=>{g.setTransform(1,0,0,1,0,0);g.font='400 100px "Six Caps"';document.querySelectorAll('h1 .en,.stop h2 .en').forEach(e=>e.style.setProperty('--rw',(g.measureText(e.textContent).width/100).toFixed(3)));
- document.querySelectorAll('h1 .ja,.stop h2 .ja').forEach(e=>{const m=e.textContent.length,z=Math.min(innerHeight*.4,innerWidth*.88/m);e.style.setProperty('--sy',Math.min(3.2,innerHeight*.8/z).toFixed(2))})};
+const fitT=()=>{g.setTransform(1,0,0,1,0,0);g.font='400 100px "Six Caps"';document.querySelectorAll('.big').forEach(e=>e.style.setProperty('--rw',(g.measureText(e.textContent).width/100).toFixed(3)))};
 document.fonts.load('100px "Six Caps"').then(fitT);addEventListener('resize',fitT);
 let pt=0;const re=()=>{clearTimeout(pt);pt=setTimeout(plan,60)};
 addEventListener('resize',re);addEventListener('lang',re);addEventListener('load',plan);document.fonts.ready.then(plan);new ResizeObserver(re).observe($('stops'));
