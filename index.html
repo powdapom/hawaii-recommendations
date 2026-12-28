@@ -11,7 +11,7 @@
 :root{color-scheme:light;--sea:#040f2d;--ink:#07253b;--paper:#f5f9f8;--hot:#ff4a2b;--six:'Six Caps','Murecho',sans-serif;--mu:'Murecho','Hiragino Sans',sans-serif;--pw:470px;--x:0px;--page:var(--sea);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gl:max(2.4vw,14px,env(safe-area-inset-left,0px));--gr:max(2.4vw,14px,env(safe-area-inset-right,0px))}
 /* phones: the map runs on past the screen edge, behind the browser's own toolbar.
    Safari tints its address bar with the page colour, so that stays one plain light colour on phones. The map covers it everywhere else. */
-@media(pointer:coarse){:root{--x:120px;--page:var(--paper)}.hero h1{height:calc(100svh - 28px)!important;width:70vw;margin-inline:auto;overflow:visible!important}}
+@media(pointer:coarse){:root{--x:200px;--page:var(--paper)}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{position:relative;margin:0;font:400 16.500px/1.75 var(--mu);color:var(--paper);background:var(--page);overflow-x:clip}
@@ -19,8 +19,6 @@ body{position:relative;margin:0;font:400 16.500px/1.75 var(--mu);color:var(--pap
 .ja{line-break:strict;word-break:auto-phrase}
 h1,h2,h3,p{margin:0;font-weight:400}a{color:inherit}
 :focus-visible{outline:3px solid var(--hot);outline-offset:3px}
-/* iPhone Safari paints a solid block behind its toolbar when a screen-sized fixed or sticky layer touches the bottom edge.
-   So the layer that sticks has no size of its own, and the map hangs from it. */
 .lay{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .pin{position:sticky;top:0;width:0;height:0}.lay.up{z-index:2}
 #ground,#sky,#poles{display:block;position:absolute;left:0;top:0;width:100vw;height:calc(100lvh + var(--x));pointer-events:none}
@@ -95,6 +93,17 @@ h1 .big,.stop h2 .big{font:400 min(var(--cap,100svh),calc(92vw/var(--rw,2)))/.82
  .all{padding-top:84svh}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* phones: nothing here is fixed or sticky. iPhone Safari fills the area behind its address bar with the page colour as soon as a page pins
+   something to the screen, so the map and the bars are moved by the scroll position itself: scrolled 1px, moved 1px. */
+@keyframes ride{to{transform:translateY(60000px)}}
+@keyframes ride-h1{to{transform:translateY(78svh)}}
+@supports(animation-timeline:scroll()){@media(pointer:coarse){
+ .pin,.hud,.top{position:absolute;animation:ride linear both;animation-timeline:scroll(root block);animation-range:0px 60000px}
+ .pin{left:0}
+ .hero h1{position:absolute;left:0;right:0;animation:ride-h1 linear both;animation-timeline:scroll(root block);animation-range:0px 78svh}
+ .hud{bottom:auto;top:calc(100svh - 118px - var(--sb))}
+ @media(max-width:760px){.top{animation:none}.hud{top:0}.hud::before{content:"";position:absolute;inset:-300px 0 100%;background:inherit}}
+}}
 </style>
 </head>
 <body>
